@@ -193,6 +193,8 @@ async function main() {
     fwd.set(0, 0, -1).applyQuaternion(body.quat);
     const speed = body.speed, heading = (MathUtils.radToDeg(-yawOf()) + 360) % 360;
     boat.animate(dt, body, speed * KN, heading);
+    boat.skipper.group.visible = view !== 'helm'; // the driver view is through their eyes
+    boat.skipper.update(dt, Math.asin(v.set(1, 0, 0).applyQuaternion(body.quat).y), body.steer);
     $('speed').textContent = Math.round(Math.abs(speed * KN));
 
     moon.target.position.copy(body.pos);
