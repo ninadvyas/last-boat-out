@@ -155,7 +155,7 @@ async function main() {
   // ---- per frame ----
   const fwd = new Vector3(), v = new Vector3(), v2 = new Vector3(), p = new Vector3(), up = new Vector3();
   const qc = new Quaternion(), qLook = new Quaternion(), camQ = new Quaternion();
-  const chase = new Vector3(); let chaseReady = false, helmReady = false, shake = 0, time = 0, sinceSlam = 1;
+  const chase = new Vector3(); let chaseReady = false, helmReady = false, shake = 0, time = 0, sinceSlam = 1, aimYaw = 0, aimPitch = 0;
   const yawOf = () => { fwd.set(0, 0, -1).applyQuaternion(body.quat); return Math.atan2(-fwd.x, -fwd.z); };
 
   function placeProbes() {
@@ -239,6 +239,9 @@ async function main() {
 
     // lamps
     const beam = boat.beam;
+    aimYaw += (look.yaw - aimYaw) * (1 - Math.exp(-dt * 7)); aimPitch += (look.pitch - aimPitch) * (1 - Math.exp(-dt * 7));
+    boat.aim(aimYaw, aimPitch * 0.6 - 0.05);
+    boat.group.updateMatrixWorld();
     beam.getWorldPosition(p); beam.target.getWorldPosition(v);
     lights.p[0].set(p.x, p.y, p.z, boat.light ? BEAM : 0);
     lights.c[0].set(1, 0.89, 0.72, 0);

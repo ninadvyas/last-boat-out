@@ -903,6 +903,12 @@ const APRON_FOOT = 3.0;
 // dark water.
 const SCUD_OCC_MIN = 0.45;
 
+// Hot centre, long soft shoulder and a little spill, like a real reflector lamp
+const beamShape = (c) => {
+  const a = saturate(float(1).sub(c).div(0.020)).toVar(); // 0 on axis, 1 at 0.2 rad
+  return pow(float(1).sub(a), float(3)).add(smoothstep(0.86, 1.0, c).mul(0.035));
+};
+
 export function createOceanSurfaceMaterial(cascades, { lengthScales, shading, detailTex, wake, lights, boat }) {
   const mat = new MeshBasicNodeMaterial();
   // Plane is authored in XY and remapped to XZ in positionNode, flipping the
@@ -1778,7 +1784,7 @@ export function createOceanSurfaceMaterial(cascades, { lengthScales, shading, de
       const dL = length(toL).toVar();
       const Ld = toL.div(dL).toVar();
       const spot = lights.direction.element(i);
-      const cone = mix(float(1), smoothstep(float(0.98877), float(0.99955), dot(Ld.negate(), spot.xyz)), spot.w);
+      const cone = mix(float(1), beamShape(dot(Ld.negate(), spot.xyz)), spot.w);
       const radiance = lights.color.element(i).xyz.mul(cone).mul(lp.w)
         .div(dL.mul(dL).add(1.5)).mul(exp(dL.mul(shading.hazeAir).negate())).toVar();
       const Hl = normalize(Ld.add(V));
@@ -1788,7 +1794,7 @@ export function createOceanSurfaceMaterial(cascades, { lengthScales, shading, de
       const gL = a2.div(denL.mul(denL).mul(PI)).mul(ll);
       const fL = float(0.02).add(pow(float(1).sub(saturate(dot(V, Hl))), float(5)).mul(0.98));
       surface.addAssign(radiance.mul(gL.mul(fL).mul(1.6)
-        .add(ll.mul(ll).mul(spot.w).mul(0.42)) // a searchlight picks out the faces turned to it
+        .add(ll.mul(ll).mul(spot.w).mul(dL.mul(0.045).add(0.12).min(2.4))) // a searchlight picks out the faces turned to it
         .add(ll.mul(0.35).add(0.05).mul(coverage.mul(mix(float(0.05), float(0.5), spot.w)).add(apron.mul(0.10)).add(0.0015)))));
     }
 
