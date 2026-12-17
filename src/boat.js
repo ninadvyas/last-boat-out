@@ -6,6 +6,7 @@ import {
 } from 'three/webgpu';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createSkipper } from './skipper.js';
 import { HALF_BEAM, BOW_START, BOW_LEN, STERN, TUBE_R, halfWidth, sheer, keelAt, chineAt } from './hull.js';
 
 export const BEAM = 1500; // searchlight, candela
@@ -361,6 +362,9 @@ export function createBoat() {
     b.castShadow = false;
   }
 
+  const skipper = createSkipper(rb);
+  boat.add(skipper.group);
+
   const ctx = screen.getContext('2d');
   let shown = '';
   function drawScreen(knots, heading) {
@@ -386,7 +390,7 @@ export function createBoat() {
 
   let light = false;
   return {
-    group: boat, beam,
+    group: boat, beam, skipper,
     get light() { return light; },
     setLight(on) { light = on; beam.intensity = on ? BEAM : 0; lens.material.color.set(0xfff0d0).multiplyScalar(on ? 8 : 0.05); },
     // yaw and pitch relative to the boat; never low enough to light its own bow
