@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Last Boat Out</title>
+  <title>Night Boat</title>
   <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,6 +25,14 @@
     .under-way #help { opacity: 0; }
     #loading, #error { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: var(--night); }
     #error { max-width: 46ch; margin: auto; font-size: 20px; }
+    #phone { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 14px;
+      padding: 24px 24px max(32px, env(safe-area-inset-bottom)); background: linear-gradient(rgb(4 7 11 / 0) 35%, rgb(4 7 11 / .92) 72%), url(/phone.jpg) center 30% / cover var(--night); }
+    #phone h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 600; }
+    #phone p { margin: 0 0 8px; max-width: 34ch; font-size: 19px; text-wrap: pretty; }
+    #phone button { font: inherit; font-weight: 600; min-height: 48px; padding: 0 22px; border-radius: 10px; border: 0; cursor: pointer; background: var(--ink); color: var(--night); }
+    #phone button + button { background: none; color: var(--ink); padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+    #phone button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    #phone button:active { opacity: .75; }
     @media (max-width: 620px) { #help { right: auto; left: 20px; bottom: auto; top: 56px; } #help dt { text-align: left; } }
     @media (prefers-reduced-motion: reduce) { #help { transition: none; } }
   </style>
@@ -44,6 +52,26 @@
   </dl>
   <div id="loading" role="status">Launching</div>
   <div id="error" role="alert" hidden></div>
-  <script type="module" src="/src/main.js"></script>
+  <main id="phone" hidden>
+    <h1>Night Boat</h1>
+    <p>You steer this one with a keyboard, and it needs a computer’s graphics. Send yourself the link and open it there.</p>
+    <button id="send" type="button">Send the link</button>
+    <button id="anyway" type="button">Open it here anyway</button>
+  </main>
+  <script type="module">
+    const play = () => import('/src/main.js');
+    const phone = document.getElementById('phone');
+    if (!matchMedia('(pointer: coarse)').matches || location.search.includes('shot')) play();
+    else {
+      phone.hidden = false; // nothing heavy has been fetched yet
+      const send = document.getElementById('send');
+      send.onclick = async () => {
+        const url = location.origin;
+        if (navigator.share) return navigator.share({ title: 'Night Boat', url }).catch(() => {});
+        await navigator.clipboard.writeText(url).then(() => { send.textContent = 'Link copied'; }, () => { send.textContent = url; });
+      };
+      document.getElementById('anyway').onclick = () => { phone.hidden = true; play(); };
+    }
+  </script>
 </body>
 </html>
