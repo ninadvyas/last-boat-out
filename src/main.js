@@ -155,7 +155,7 @@ async function main() {
   // ---- per frame ----
   const fwd = new Vector3(), v = new Vector3(), v2 = new Vector3(), p = new Vector3(), up = new Vector3();
   const qc = new Quaternion(), qLook = new Quaternion(), camQ = new Quaternion();
-  const chase = new Vector3(); let chaseReady = false, helmReady = false, shake = 0, time = 0, sinceSlam = 1, aimYaw = 0, aimPitch = 0;
+  const chase = new Vector3(); let chaseReady = false, helmReady = false, shake = 0, time = 0, sinceSlam = 1, aimYaw = 0, aimPitch = 0, exposure = 1.8;
   const yawOf = () => { fwd.set(0, 0, -1).applyQuaternion(body.quat); return Math.atan2(-fwd.x, -fwd.z); };
 
   function placeProbes() {
@@ -293,6 +293,11 @@ async function main() {
       camera.rotateX(j(57, 0)); camera.rotateZ(j(49, 1));
       camera.fov = 58;
     }
+    // auto-exposure: open up when the moon is behind the lens
+    camera.getWorldDirection(v);
+    const away = 1 - MathUtils.smoothstep(v.dot(shading.sunDir.value), -0.2, 0.75);
+    exposure += (1.8 + 1.5 * away - exposure) * (1 - Math.exp(-dt * 1.4));
+    renderer.toneMappingExposure = exposure;
     camera.fov += Math.min(Math.max(body.speed, 0) * 0.45, 6);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
