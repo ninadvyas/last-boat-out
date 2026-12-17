@@ -13,6 +13,7 @@ page.on('console', (m) => { if (['error', 'warn'].includes(m.type())) errs.add(m
 await page.goto(`http://localhost:5174/?shot&${query}`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction('window.__state', { timeout: 150000 }).catch(() => errs.add('timeout'));
 await new Promise((r) => setTimeout(r, 400));
-await page.screenshot({ path: out });
+if (query.includes('clean')) await page.addStyleTag({ content: '.hud { display: none !important }' });
+await page.screenshot({ path: out, ...(out.endsWith('.jpg') && { type: 'jpeg', quality: 86 }) });
 console.log(out, JSON.stringify(await page.evaluate('window.__state')), [...errs].slice(0, 6).join('\n---\n'));
 await browser.close();
