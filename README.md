@@ -1,6 +1,8 @@
-# Last Boat Out
+# Night Boat
 
 A rescue RIB you can drive at night on a real-time sea, in the browser. Needs WebGPU (current Chrome, Edge or Safari on a computer).
+
+Play: https://night-boat.vercel.app
 
     npm install
     npm run dev      # http://localhost:5174
