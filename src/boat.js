@@ -334,7 +334,7 @@ export function createBoat() {
   const lens = add(new CylinderGeometry(0.074, 0.074, 0.006, 24), lamp(0xfff0d0, 0.05), 0, 0, -0.068, Math.PI / 2, 0, 0, head);
   lens.castShadow = false;
 
-  const beam = new SpotLight(0xfff0d8, BEAM, 160, 0.15, 0.8, 2);
+  const beam = new SpotLight(0xfff0d8, BEAM, 160, 0.20, 1, 2);
   beam.position.set(0.22, 1.80, 1.78);
   beam.target.position.set(0.1, 1.0, -24); // clears the bow, lands 12 to 40 m out
   beam.intensity = 0;
@@ -389,6 +389,13 @@ export function createBoat() {
     group: boat, beam,
     get light() { return light; },
     setLight(on) { light = on; beam.intensity = on ? BEAM : 0; lens.material.color.set(0xfff0d0).multiplyScalar(on ? 8 : 0.05); },
+    // yaw and pitch relative to the boat; never low enough to light its own bow
+    aim(yaw, pitch) {
+      const floor = -0.075 - 0.25 * Math.min(Math.abs(yaw) / 1.2, 1);
+      const p = Math.min(Math.max(pitch, floor), 0.12);
+      beam.target.position.set(-Math.sin(yaw) * Math.cos(p), Math.sin(p), -Math.cos(yaw) * Math.cos(p)).multiplyScalar(24).add(beam.position);
+      head.rotation.set(p, yaw, 0, 'YXZ');
+    },
     animate(dt, body, knots, heading) {
       wheel.rotation.z = -body.steer * 1.9;
       lever.rotation.x = -body.throttle * 0.75;
