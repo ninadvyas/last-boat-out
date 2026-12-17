@@ -1,5 +1,49 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8" /><title>Last Boat Out</title></head>
-<body></body>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Last Boat Out</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&display=swap" />
+  <style>
+    :root { color-scheme: dark; --ink: #d5dee4; --dim: #8d9aa4; --night: #04070b; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); }
+    body { font: 500 17px/1.45 "Barlow Semi Condensed", "Avenir Next Condensed", sans-serif; color: var(--ink); }
+    [hidden] { display: none !important; }
+    canvas { display: block; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .hud { position: fixed; pointer-events: none; text-shadow: 0 1px 6px rgb(0 0 0 / .8); }
+    #gauge { left: clamp(20px, 3vw, 44px); bottom: clamp(18px, 3vw, 38px); display: flex; align-items: baseline; gap: 8px; }
+    #speed { font-size: 52px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.1ch; }
+    #mute { left: clamp(20px, 3vw, 44px); top: clamp(18px, 3vw, 34px); color: var(--dim); }
+    #help { right: clamp(20px, 3vw, 44px); bottom: clamp(18px, 3vw, 38px); margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 16px; transition: opacity 1.2s ease 5s; }
+    #help dt { text-align: right; font-weight: 600; }
+    #help dd { margin: 0; color: var(--dim); }
+    .under-way #help { opacity: 0; }
+    #loading, #error { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: var(--night); }
+    #error { max-width: 46ch; margin: auto; font-size: 20px; }
+    @media (max-width: 620px) { #help { right: auto; left: 20px; bottom: auto; top: 56px; } #help dt { text-align: left; } }
+    @media (prefers-reduced-motion: reduce) { #help { transition: none; } }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="gauge" class="hud"><span id="speed">0</span><span>knots</span></div>
+  <div id="mute" class="hud" hidden>Sound off</div>
+  <dl id="help" class="hud">
+    <dt>W S</dt><dd>Throttle and reverse</dd>
+    <dt>A D</dt><dd>Steer</dd>
+    <dt>Drag</dt><dd>Look around</dd>
+    <dt>C</dt><dd>Change view</dd>
+    <dt>L</dt><dd>Searchlight</dd>
+    <dt>M</dt><dd>Sound</dd>
+    <dt>R</dt><dd>Right the boat</dd>
+  </dl>
+  <div id="loading" role="status">Launching</div>
+  <div id="error" role="alert" hidden></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>
